@@ -94,7 +94,7 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
 
   function decode() {
     const text=briefInput.value.trim();const error=$("#error-message");error.textContent="";
-    if(text.length<30){error.textContent="Add a little more of the brief first   a task and its instructions are enough to start.";briefInput.focus();return;}
+    if(text.length<30){error.textContent="Add a little more of the brief first. A task and its instructions are enough to start.";briefInput.focus();return;}
     const entered=$("#deadline-input").value;const guessed=guessDate(text);const due=entered||guessed;
     if(!due){error.textContent="I couldn t find a clear deadline. Add the date above and I ll build the plan.";$("#deadline-input").focus();return;}
     if(due<localISO(new Date())){error.textContent="That date has already passed. Check the year or choose your revised deadline.";$("#deadline-input").focus();return;}
