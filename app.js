@@ -141,7 +141,7 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200);}
 
   $("#decode-button").addEventListener("click",decode);
-  $("#sample-button").addEventListener("click",()=>{briefInput.value=sampleBrief;$("#assignment-name").value="Coastal ecosystems field report";$("#deadline-input").value="";$("#deadline-source").textContent="WE LL LOOK FOR IT";updateCount();briefInput.focus();});
+  $("#sample-button").addEventListener("click",()=>{briefInput.value=sampleBrief;$("#assignment-name").value="Coastal ecosystems field report";const sampleDate=guessDate(sampleBrief);$("#deadline-input").value=sampleDate;$("#deadline-source").textContent=sampleDate?"SPOTTED - PLEASE CHECK":"WE WILL LOOK FOR IT";updateCount();briefInput.focus();});
   $("#clear-brief").addEventListener("click",()=>{briefInput.value="";$("#assignment-name").value="";$("#deadline-input").value="";updateCount();briefInput.focus();});
   function updateCount(){const n=briefInput.value.length;$("#char-count").textContent=`${n.toLocaleString()} / 12,000`;$("#clear-brief").hidden=n===0;}
   briefInput.addEventListener("input",()=>{updateCount();const guess=guessDate(briefInput.value);if(guess&&!$("#deadline-input").value){$("#deadline-input").value=guess;$("#deadline-source").textContent="SPOTTED   PLEASE CHECK";}});
