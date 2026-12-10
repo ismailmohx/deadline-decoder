@@ -16,7 +16,7 @@ Open `index.html` in a modern browser. There is no build step, framework, accoun
 
 ## How it works
 
-This is a transparent, local-first heuristic planner. It recognises common date formats and relative dates, scans for common submission and rubric requirements, and makes a flexible schedule by distributing a set of project checkpoints between the chosen start day and deadline. A short rescue plan is used for near deadlines. It does not send the brief to an AI service.
+This is a transparent, local-first heuristic planner. It recognises common date formats and relative dates, scans for common submission and rubric requirements, and makes a flexible schedule by distributing a set of project checkpoints between the chosen start day and deadline. A short  rescue plan  is used for near deadlines. It does not send the brief to an AI service.
 
 The generated plan is a starting point, not a claim that the app understands every subject or instruction. Review every date and compare its checklist with the original assignment. If a deadline is absent or ambiguous, enter it yourself.
 
