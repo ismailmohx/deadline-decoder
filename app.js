@@ -4,7 +4,7 @@
   const storageKey = "deadline-decoder-v1";
   const inputView = $("#input-view"), planView = $("#plan-view"), briefInput = $("#brief-input");
   let plan = null, toastTimer;
-  const sampleBrief = `BIOLOGY FIELD REPORT â€” COASTAL ECOSYSTEMS
+  const sampleBrief = `BIOLOGY FIELD REPORT   COASTAL ECOSYSTEMS
 
 Due: 18 June 2027 at 11:59 pm
 
@@ -47,14 +47,14 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
       ["Submission format or location",/\b(?:submit|submission|upload|hand[ -]?in|pdf|docx|portal|classroom|canvas|moodle|presentation)\b/i],
       ["Marking rubric",/\b(?:rubric|marking criteria|assessment criteria|graded on|marks?\s*\()/i]
     ];
-    const found=[];for(const [name,regex] of rules){const match=text.match(regex);if(match){const i=text.toLowerCase().indexOf(match[0].toLowerCase());const line=text.slice(Math.max(0,i-55),Math.min(text.length,i+match[0].length+75)).replace(/\s+/g," ").trim();found.push({name,detail:line?`â€œ${line}â€`:"Detected in your brief"});}}
+    const found=[];for(const [name,regex] of rules){const match=text.match(regex);if(match){const i=text.toLowerCase().indexOf(match[0].toLowerCase());const line=text.slice(Math.max(0,i-55),Math.min(text.length,i+match[0].length+75)).replace(/\s+/g," ").trim();found.push({name,detail:line?` ${line} `:"Detected in your brief"});}}
     return found;
   }
 
   function topicFrom(text) {
     const lines=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
     const heading=lines.find(l=>l.length<90&&!/[.!?]$/.test(l)&&!/^due\b/i.test(l));
-    if(heading&&heading.length>4)return heading.replace(/^[\W_]+|[\W_]+$/g,"").replace(/\s+[â€”â€“-]\s+.*/,"");
+    if(heading&&heading.length>4)return heading.replace(/^[\W_]+|[\W_]+$/g,"").replace(/\s+[  -]\s+.*/,"");
     const match=text.match(/\b(?:on|about|into|of|for)\s+([a-z][a-z\s-]{2,55})/i);
     return match?match[1].split(/[.!?,;\n]/)[0].trim():"your assignment";
   }
@@ -67,7 +67,7 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
     const requirements=makeRequirements(text);
     const taskDefs=rescue?[
       ["Read the brief and mark the must-haves","Underline the deliverable, criteria and any non-negotiable format rules.","high",0.35],
-      ["Gather the strongest evidence","Choose the most relevant notes and sources. Skip anything that doesnâ€™t answer the task.","high",0.55],
+      ["Gather the strongest evidence","Choose the most relevant notes and sources. Skip anything that doesn t answer the task.","high",0.55],
       ["Build a bare-bones structure","Map one main point to each section so you know what belongs where.","high",0.35],
       ["Make the complete first version","Get every required section in place before polishing individual sentences.","high",0.65],
       ["Check the rubric, references and format","Verify requirements against the original brief, then proofread and submit with time to spare.","medium",0.45]
@@ -94,9 +94,9 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
 
   function decode() {
     const text=briefInput.value.trim();const error=$("#error-message");error.textContent="";
-    if(text.length<30){error.textContent="Add a little more of the brief first â€” a task and its instructions are enough to start.";briefInput.focus();return;}
+    if(text.length<30){error.textContent="Add a little more of the brief first   a task and its instructions are enough to start.";briefInput.focus();return;}
     const entered=$("#deadline-input").value;const guessed=guessDate(text);const due=entered||guessed;
-    if(!due){error.textContent="I couldnâ€™t find a clear deadline. Add the date above and Iâ€™ll build the plan.";$("#deadline-input").focus();return;}
+    if(!due){error.textContent="I couldn t find a clear deadline. Add the date above and I ll build the plan.";$("#deadline-input").focus();return;}
     if(due<localISO(new Date())){error.textContent="That date has already passed. Check the year or choose your revised deadline.";$("#deadline-input").focus();return;}
     const name=$("#assignment-name").value.trim()||topicFrom(text);
     plan={name,brief:text,due,createdAt:Date.now(),hours:Number($("#hours-input").value),tasks:buildTasks(text,due,$("#hours-input").value,$("#start-input").value),requirements:makeRequirements(text),deadlineSource:entered?"confirmed":"spotted in brief"};
@@ -105,12 +105,12 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
 
   function showPlan(){inputView.hidden=true;planView.hidden=false;$(".site-footer").hidden=true;renderPlan();window.scrollTo({top:0,behavior:"smooth"});}
   function showInput(){planView.hidden=true;inputView.hidden=false;$(".site-footer").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
-  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(plan));}catch{toast("Couldnâ€™t save automatically in this browser.");}}
+  function persist(){try{localStorage.setItem(storageKey,JSON.stringify(plan));}catch{toast("Couldn t save automatically in this browser.");}}
   function renderPlan(){
     if(!plan)return;
     $("#plan-title").textContent=plan.name;
     const weeks=Math.max(1,Math.ceil(Math.max(0,dayDiff(localISO(new Date()),plan.due))/7));
-    $("#plan-subtitle").textContent=`${plan.tasks.length} suggested steps Â· ${plan.hours} hours a week available Â· deadline ${dateLabel(plan.due,{month:"long",day:"numeric",year:"numeric"})}`;
+    $("#plan-subtitle").textContent=`${plan.tasks.length} suggested steps   ${plan.hours} hours a week available   deadline ${dateLabel(plan.due,{month:"long",day:"numeric",year:"numeric"})}`;
     const left=dayDiff(localISO(new Date()),plan.due);$("#countdown").textContent=left===0?"Today":left===1?"1 day":`${left} days`;
     $("#deadline-display").textContent=dateLabel(plan.due,{month:"short",day:"numeric"}).toUpperCase();
     const completed=plan.tasks.filter(t=>t.done).length;const pct=plan.tasks.length?Math.round(100*completed/plan.tasks.length):0;
@@ -118,10 +118,10 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
     $("#workload-summary").textContent=`${plan.hours} hrs / week`;$("#workload-detail").textContent=`About ${weeks} week${weeks===1?"":"s"} to work with`;
     $("#requirement-summary").textContent=`${plan.requirements.length} spotted`;$("#requirement-detail").textContent=plan.requirements.length?"items to check in your brief":"no obvious checklist items found";
     $("#requirement-count").textContent=`${plan.requirements.length} FOUND`;
-    $("#requirements-list").innerHTML=plan.requirements.length?plan.requirements.map(r=>`<div class="requirement-item"><span class="req-mark">âœ“</span><span>${safe(r.name)}<small class="req-source">${safe(r.detail)}</small></span></div>`).join(""):`<div class="requirement-item"><span class="req-mark">i</span><span>No familiar format rules spotted. Check the original brief carefully.</span></div>`;
-    $("#task-list").innerHTML=plan.tasks.map(task=>`<article class="task-card ${task.done?"completed":""}" data-task="${safe(task.id)}"><input class="task-check" type="checkbox" aria-label="Mark ${safe(task.title)} complete" ${task.done?"checked":""}><div class="task-main"><div class="task-title"><input aria-label="Edit step title" maxlength="100" value="${safe(task.title)}"><span class="priority ${safe(task.priority)}">${safe(task.priority.toUpperCase())}</span></div><p class="task-desc">${safe(task.description)}</p><div class="task-meta"><span class="task-date">â†— ${dateLabel(task.date)}</span><span class="task-session">â—· ${task.minutes} min</span></div></div><button class="task-menu" aria-label="Remove ${safe(task.title)}" title="Remove step">Ã—</button></article>`).join("");
+    $("#requirements-list").innerHTML=plan.requirements.length?plan.requirements.map(r=>`<div class="requirement-item"><span class="req-mark"> </span><span>${safe(r.name)}<small class="req-source">${safe(r.detail)}</small></span></div>`).join(""):`<div class="requirement-item"><span class="req-mark">i</span><span>No familiar format rules spotted. Check the original brief carefully.</span></div>`;
+    $("#task-list").innerHTML=plan.tasks.map(task=>`<article class="task-card ${task.done?"completed":""}" data-task="${safe(task.id)}"><input class="task-check" type="checkbox" aria-label="Mark ${safe(task.title)} complete" ${task.done?"checked":""}><div class="task-main"><div class="task-title"><input aria-label="Edit step title" maxlength="100" value="${safe(task.title)}"><span class="priority ${safe(task.priority)}">${safe(task.priority.toUpperCase())}</span></div><p class="task-desc">${safe(task.description)}</p><div class="task-meta"><span class="task-date">  ${dateLabel(task.date)}</span><span class="task-session">  ${task.minutes} min</span></div></div><button class="task-menu" aria-label="Remove ${safe(task.title)}" title="Remove step"> </button></article>`).join("");
     const next=plan.tasks.find(t=>!t.done);$("#all-done").hidden=!!next;
-    if(next){$("#focus-title").textContent=next.title;$("#focus-copy").textContent=next.description;$("#focus-button").disabled=false;$("#focus-button").innerHTML='Mark this done <span>âœ“</span>';$("#focus-button").dataset.task=next.id;}else{$("#focus-title").textContent="All steps complete";$("#focus-copy").textContent="Take a moment to check the original instructions and celebrate the work you put in.";$("#focus-button").disabled=true;$("#focus-button").textContent="All done";$("#focus-button").dataset.task="";}
+    if(next){$("#focus-title").textContent=next.title;$("#focus-copy").textContent=next.description;$("#focus-button").disabled=false;$("#focus-button").innerHTML='Mark this done <span> </span>';$("#focus-button").dataset.task=next.id;}else{$("#focus-title").textContent="All steps complete";$("#focus-copy").textContent="Take a moment to check the original instructions and celebrate the work you put in.";$("#focus-button").disabled=true;$("#focus-button").textContent="All done";$("#focus-button").dataset.task="";}
     bindTaskEvents();
   }
 
@@ -133,18 +133,18 @@ Marking criteria: quality of evidence (30%), analysis and explanation (30%), org
       card.querySelector(".task-menu").addEventListener("click",()=>{plan.tasks=plan.tasks.filter(t=>t.id!==task.id);persist();renderPlan();toast("Step removed");});
     });
   }
-  function addTask(){const title=prompt("Whatâ€™s one step you want to add?");if(!title||!title.trim())return;plan.tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:title.trim().slice(0,100),description:"Your step, your way. Edit this title whenever you need.",priority:"medium",minutes:30,date:plan.due,done:false,source:"custom"});persist();renderPlan();toast("Step added to your plan");}
+  function addTask(){const title=prompt("What s one step you want to add?");if(!title||!title.trim())return;plan.tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:title.trim().slice(0,100),description:"Your step, your way. Edit this title whenever you need.",priority:"medium",minutes:30,date:plan.due,done:false,source:"custom"});persist();renderPlan();toast("Step added to your plan");}
   function download(name,content,type){const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);}
-  function exportMarkdown(){const lines=[`# ${plan.name}`,``, `**Deadline:** ${dateLabel(plan.due,{month:"long",day:"numeric",year:"numeric"})}`,`**Time available:** ${plan.hours} hours per week`,``,`## Work plan`,...plan.tasks.map(t=>`- [${t.done?"x":" "}] ${t.title} â€” ${dateLabel(t.date)} Â· ${t.minutes} min`),``,`## Brief checklist`,...(plan.requirements.length?plan.requirements.map(r=>`- [ ] ${r.name}: ${r.detail}`):["- Review original instructions for format requirements."]),``,`_Built with Deadline Decoder. Check dates and requirements against the original brief._`];download(`${plan.name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"assignment"}-plan.md`,lines.join("\n"),"text/markdown;charset=utf-8");toast("Checklist downloaded");}
+  function exportMarkdown(){const lines=[`# ${plan.name}`,``, `**Deadline:** ${dateLabel(plan.due,{month:"long",day:"numeric",year:"numeric"})}`,`**Time available:** ${plan.hours} hours per week`,``,`## Work plan`,...plan.tasks.map(t=>`- [${t.done?"x":" "}] ${t.title}   ${dateLabel(t.date)}   ${t.minutes} min`),``,`## Brief checklist`,...(plan.requirements.length?plan.requirements.map(r=>`- [ ] ${r.name}: ${r.detail}`):["- Review original instructions for format requirements."]),``,`_Built with Deadline Decoder. Check dates and requirements against the original brief._`];download(`${plan.name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"assignment"}-plan.md`,lines.join("\n"),"text/markdown;charset=utf-8");toast("Checklist downloaded");}
   function escapeICS(v){return v.replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");}
-  function exportCalendar(){const events=plan.tasks.map(t=>{const date=t.date.replaceAll("-","");const end=addDays(fromISO(t.date),1);const endDate=localISO(end).replaceAll("-","");const uid=`${t.id}@deadline-decoder`;return `BEGIN:VEVENT\nUID:${uid}\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}\nDTSTART;VALUE=DATE:${date}\nDTEND;VALUE=DATE:${endDate}\nSUMMARY:${escapeICS(t.title)}\nDESCRIPTION:${escapeICS(`${plan.name} Â· ${t.minutes} minute work session`)}\nEND:VEVENT`;}).join("\n");download("deadline-decoder-plan.ics",`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Deadline Decoder//EN\nCALSCALE:GREGORIAN\n${events}\nEND:VCALENDAR\n`,"text/calendar;charset=utf-8");toast("Calendar file downloaded");}
+  function exportCalendar(){const events=plan.tasks.map(t=>{const date=t.date.replaceAll("-","");const end=addDays(fromISO(t.date),1);const endDate=localISO(end).replaceAll("-","");const uid=`${t.id}@deadline-decoder`;return `BEGIN:VEVENT\nUID:${uid}\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}\nDTSTART;VALUE=DATE:${date}\nDTEND;VALUE=DATE:${endDate}\nSUMMARY:${escapeICS(t.title)}\nDESCRIPTION:${escapeICS(`${plan.name}   ${t.minutes} minute work session`)}\nEND:VEVENT`;}).join("\n");download("deadline-decoder-plan.ics",`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Deadline Decoder//EN\nCALSCALE:GREGORIAN\n${events}\nEND:VCALENDAR\n`,"text/calendar;charset=utf-8");toast("Calendar file downloaded");}
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200);}
 
   $("#decode-button").addEventListener("click",decode);
-  $("#sample-button").addEventListener("click",()=>{briefInput.value=sampleBrief;$("#assignment-name").value="Coastal ecosystems field report";$("#deadline-input").value="";$("#deadline-source").textContent="WEâ€™LL LOOK FOR IT";updateCount();briefInput.focus();});
+  $("#sample-button").addEventListener("click",()=>{briefInput.value=sampleBrief;$("#assignment-name").value="Coastal ecosystems field report";$("#deadline-input").value="";$("#deadline-source").textContent="WE LL LOOK FOR IT";updateCount();briefInput.focus();});
   $("#clear-brief").addEventListener("click",()=>{briefInput.value="";$("#assignment-name").value="";$("#deadline-input").value="";updateCount();briefInput.focus();});
   function updateCount(){const n=briefInput.value.length;$("#char-count").textContent=`${n.toLocaleString()} / 12,000`;$("#clear-brief").hidden=n===0;}
-  briefInput.addEventListener("input",()=>{updateCount();const guess=guessDate(briefInput.value);if(guess&&!$("#deadline-input").value){$("#deadline-input").value=guess;$("#deadline-source").textContent="SPOTTED â€” PLEASE CHECK";}});
+  briefInput.addEventListener("input",()=>{updateCount();const guess=guessDate(briefInput.value);if(guess&&!$("#deadline-input").value){$("#deadline-input").value=guess;$("#deadline-source").textContent="SPOTTED   PLEASE CHECK";}});
   $("#deadline-input").addEventListener("input",()=>{$("#deadline-source").textContent="SET BY YOU";});
   $("#back-button").addEventListener("click",showInput);
   $("#add-task").addEventListener("click",addTask);
